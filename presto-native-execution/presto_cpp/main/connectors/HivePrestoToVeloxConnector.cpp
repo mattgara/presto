@@ -415,6 +415,8 @@ HivePrestoToVeloxConnector::toVeloxInsertTableHandle(
   return std::make_unique<velox::connector::hive::HiveInsertTableHandle>(
       inputColumns,
       toLocationHandle(hiveOutputTableHandle->locationHandle),
+      velox::connector::hive::HiveConfig::InsertExistingPartitionsBehavior::
+          kError,
       toFileFormat(hiveOutputTableHandle->actualStorageFormat, "TableWrite"),
       toHiveBucketProperty(
           inputColumns, hiveOutputTableHandle->bucketProperty, typeParser),
@@ -443,6 +445,7 @@ HivePrestoToVeloxConnector::toVeloxInsertTableHandle(
   return std::make_unique<connector::hive::HiveInsertTableHandle>(
       inputColumns,
       toLocationHandle(hiveInsertTableHandle->locationHandle),
+      connector::hive::HiveConfig::InsertExistingPartitionsBehavior::kError,
       toFileFormat(hiveInsertTableHandle->actualStorageFormat, "TableWrite"),
       toHiveBucketProperty(
           inputColumns, hiveInsertTableHandle->bucketProperty, typeParser),
@@ -451,8 +454,7 @@ HivePrestoToVeloxConnector::toVeloxInsertTableHandle(
       std::unordered_map<std::string, std::string>(
           table->storage.serdeParameters.begin(),
           table->storage.serdeParameters.end()),
-      nullptr, // writerOptions
-      false, // ensureFiles
+      false, // writeEmptyFile
       std::make_shared<velox::connector::hive::HiveInsertFileNameGenerator>(),
       std::unordered_map<std::string, std::string>(
           table->storage.parameters.begin(), table->storage.parameters.end()));
